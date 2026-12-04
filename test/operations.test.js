@@ -558,6 +558,18 @@ describe("managing meal times", () => {
     expect(S.curTime().id).toBe("dinner");
   });
 
+  it("takes a whole new order, and only a whole one", () => {
+    expect(S.orderMealTimes(["dinner", "breakfast", "lunch"])).toBe(true);
+    expect(names()).toEqual(["Dinner", "Breakfast", "Lunch"]);
+    expect(last().mealTimes.dinner).toEqual({ name: "Dinner", each: false, order: 0 });
+    expect(last().mealTimes.lunch.order).toBe(2);
+    expect(S.orderMealTimes(["dinner", "breakfast", "lunch"])).toBe(false);
+    expect(S.orderMealTimes(["lunch", "dinner"])).toBe(false);
+    expect(S.orderMealTimes(["lunch", "lunch", "dinner"])).toBe(false);
+    expect(S.orderMealTimes(["lunch", "dinner", "nope"])).toBe(false);
+    expect(names()).toEqual(["Dinner", "Breakfast", "Lunch"]);
+  });
+
   it("deleting one removes what was planned under it, and the last one can't be deleted", () => {
     S.setNight("Fri", "m1");
     S.setViewTime("lunch");

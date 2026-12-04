@@ -110,6 +110,69 @@ export const tests = {
     await ctx.close();
   },
 
+  "settings: drag a meal time by its grip to reorder; Escape puts it back; arrow keys move it": async (
+    browser,
+    url,
+  ) => {
+    const { pg, ctx, errors } = await open(browser, url);
+    await pg.click("#t-settings");
+    const rows = () => pg.locator("#timesBody .trow strong").allTextContents();
+    const grip = (name) => pg.locator(`#timesBody .grip[aria-label="Reorder ${name}"]`);
+    const mid = async (loc) => {
+      const b = await loc.boundingBox();
+      return [b.x + b.width / 2, b.y + b.height / 2];
+    };
+    const drag = async (name, onto, by = 0) => {
+      const [x, y] = await mid(grip(name));
+      const [, y2] = await mid(pg.locator("#timesBody .time", { hasText: onto }));
+      await pg.mouse.move(x, y);
+      await pg.mouse.down();
+      await pg.mouse.move(x, y2 + by, { steps: 8 });
+    };
+    // Dinner to the top: the rows it passes step aside while it is still held
+    await drag("Dinner", "Breakfast", -10);
+    assert.equal(await pg.locator("#timesBody .time.moving").count(), 1);
+    assert.deepEqual(await rows(), ["Dinner", "Breakfast", "Lunch"], "the order shows before you let go");
+    await pg.mouse.up();
+    assert.equal(await pg.locator("#timesBody .time.moving").count(), 0);
+    assert.deepEqual(await rows(), ["Dinner", "Breakfast", "Lunch"]);
+    assert.equal(await pg.locator("#timesBody .tbody").count(), 0, "a drag does not open the row");
+    assert.deepEqual(
+      (await stored(pg)).mealTimes.map((t) => t.id),
+      ["dinner", "breakfast", "lunch"],
+      "and it is saved",
+    );
+    // down again, past an open row
+    await pg.locator("#timesBody .trow", { hasText: "Lunch" }).click();
+    await drag("Dinner", "Lunch", 60);
+    await pg.mouse.up();
+    assert.deepEqual(await rows(), ["Breakfast", "Lunch", "Dinner"]);
+    assert.equal(await pg.locator("#timesBody .time:has(.tbody) .trow strong").textContent(), "Lunch", "still open");
+    // Escape mid-drag leaves things as they were
+    await drag("Dinner", "Breakfast", -10);
+    assert.deepEqual(await rows(), ["Dinner", "Breakfast", "Lunch"]);
+    await pg.keyboard.press("Escape");
+    assert.deepEqual(await rows(), ["Breakfast", "Lunch", "Dinner"]);
+    await pg.mouse.up();
+    assert.deepEqual(await rows(), ["Breakfast", "Lunch", "Dinner"]);
+    // a press on the grip that goes nowhere changes nothing
+    await drag("Breakfast", "Breakfast", 12);
+    await pg.mouse.up();
+    assert.deepEqual(await rows(), ["Breakfast", "Lunch", "Dinner"]);
+    // the keyboard: arrows on a focused grip, and focus stays with it
+    await grip("Dinner").focus();
+    await pg.keyboard.press("ArrowUp");
+    await pg.keyboard.press("ArrowUp");
+    assert.deepEqual(await rows(), ["Dinner", "Breakfast", "Lunch"]);
+    assert.equal(await pg.evaluate(() => document.activeElement.getAttribute("aria-label")), "Reorder Dinner");
+    await pg.keyboard.press("ArrowDown");
+    assert.deepEqual(await rows(), ["Breakfast", "Dinner", "Lunch"]);
+    await pg.click("#t-week");
+    assert.deepEqual(await pg.locator("#timeTabs button").allTextContents(), ["Breakfast", "Dinner", "Lunch"]);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  },
+
   "settings: add Morning tea and it becomes a tab on Week; rename, reorder, switch and delete": async (
     browser,
     url,

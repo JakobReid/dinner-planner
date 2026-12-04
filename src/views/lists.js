@@ -1,7 +1,7 @@
 // The Settings tab: your account, this list, the people on it, its meal times, the theme (in the
 // page markup, see settings.js) and leaving. Sign-in and sharing only appear when Firebase is
 // configured. The tab is built when it is shown so a sync echo never wipes what you're typing.
-import { $, el, closeIcon, downIcon, editIcon, nextIcon, toast, upIcon, userIcon } from "../dom.js";
+import { $, el, closeIcon, downIcon, editIcon, gripIcon, nextIcon, toast, upIcon, userIcon } from "../dom.js";
 import {
   state,
   people,
@@ -9,6 +9,7 @@ import {
   addMealTime,
   renameMealTime,
   moveMealTime,
+  orderMealTimes,
   deleteMealTime,
   plannedCount,
   setWhoPlans,
@@ -17,6 +18,7 @@ import {
 import { render } from "../render.js";
 import { confirmSheet, openDialog, closeDialog } from "../dialogs.js";
 import { showTab, onTab } from "./tabs.js";
+import { initReorder } from "./reorder.js";
 
 let api = null;
 
@@ -49,6 +51,13 @@ export function initLists(a) {
 export function initAccount() {
   renderProfile();
   onTab((t) => t === "settings" && fillSettings());
+  initReorder($("timesBody"), {
+    item: ".time",
+    grip: ".grip",
+    id: (r) => r.dataset.id,
+    onDrop: (ids) => orderMealTimes(ids) && timesChanged(),
+    onCancel: fillTimes,
+  });
   if (open()) fillSettings();
 }
 
@@ -424,7 +433,33 @@ function timeRow(t, i) {
     el("span", { class: "two" }, el("strong", {}, t.name), el("small", {}, kind(t))),
     nextIcon(),
   );
-  if (!isOpen) return el("div", { class: "time" }, head);
+  // The grip drags the row to a new place; with it focused, the arrow keys do the same.
+  const step = (by) => {
+    if (!moveMealTime(t.id, by)) return;
+    timesChanged();
+    $("timesBody").querySelector(`.time[data-id="${t.id}"] .grip`).focus();
+  };
+  const grip =
+    state.mealTimes.length > 1
+      ? el(
+          "button",
+          {
+            type: "button",
+            class: "grip",
+            "aria-label": `Reorder ${t.name}`,
+            title: "Drag to reorder",
+            onkeydown: (e) => {
+              const by = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+              if (!by) return;
+              e.preventDefault();
+              step(by);
+            },
+          },
+          gripIcon(),
+        )
+      : null;
+  const top = el("div", { class: "thead" }, grip, head);
+  if (!isOpen) return el("div", { class: "time", "data-id": t.id }, top);
 
   const name = el("input", { class: "lname", value: t.name, maxlength: "30", autocomplete: "off" });
   name.onchange = () => {
@@ -450,8 +485,8 @@ function timeRow(t, i) {
   const last = state.mealTimes.length - 1;
   return el(
     "div",
-    { class: "time" },
-    head,
+    { class: "time", "data-id": t.id },
+    top,
     el(
       "div",
       { class: "tbody" },

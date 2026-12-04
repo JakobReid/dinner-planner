@@ -639,6 +639,16 @@ export function moveMealTime(id, by) {
   save(timesPatch());
   return true;
 }
+// Put the meal times in a new order: every id, once each.
+export function orderMealTimes(ids) {
+  const next = ids.map(timeById);
+  const same = next.every((t, i) => t === state.mealTimes[i]);
+  if (next.length !== state.mealTimes.length || next.includes(undefined) || new Set(next).size !== next.length || same)
+    return false;
+  state.mealTimes = next;
+  save(timesPatch());
+  return true;
+}
 // How many days are planned under a meal time, across every week and person. With `others`,
 // only the ones planned by people other than you.
 export function plannedCount(id, { others = false } = {}) {

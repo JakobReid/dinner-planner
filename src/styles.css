@@ -1222,9 +1222,57 @@ dialog.sheet::backdrop {
 .addrow .btn {
   flex: none;
 }
+/* a meal time's row: the grip that drags it into a new place, then the row that opens it */
+.thead {
+  display: flex;
+  align-items: center;
+}
+.grip {
+  flex: none;
+  width: 44px;
+  height: 60px;
+  margin-left: -14px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none; /* the finger moves the row, not the page */
+  -webkit-touch-callout: none;
+}
+.grip .ico {
+  width: 20px;
+  height: 20px;
+}
+.time.moving {
+  position: relative;
+  z-index: 2;
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 8px 20px rgb(0 0 0 / 0.22);
+}
+/* the row it is lifted from keeps its rule, and the row below does not double it */
+.card > .time.moving,
+.card > .time.moving + * {
+  border-top-color: transparent;
+}
+body.reordering,
+body.reordering .grip,
+body.reordering .trow {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
 /* a meal time opens in place: its row is the handle */
 .trow {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   min-height: 60px;
   padding: 0;
   border: 0;

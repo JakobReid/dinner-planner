@@ -39,7 +39,8 @@ A list has an ordered set of meal times, by default Breakfast, Lunch and Dinner.
 (one plan a day for the whole list, as Dinner always was) or each person (every member plans their own;
 you can read the others' but only change yours, which the app enforces and the rules do not). Week shows
 one as a row of tabs and opens on Dinner. Any meal can go in any meal time, and every meal time and
-person feeds the shopping list.
+person feeds the shopping list. In Settings, drag a meal time by its grip to change the order (or focus
+the grip and use the arrow keys); the tabs on Week follow.
 
 In the document, `mealTimes` is a map by id and is only written once a list changes its meal times;
 without it the three defaults apply. A week's shared dinners stay in its `plan` field, where they have

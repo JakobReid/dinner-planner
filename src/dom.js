@@ -44,6 +44,10 @@ export const gearIcon = () =>
   );
 export const plusIcon = () => icon(`<svg viewBox="0 0 24 24" ${STROKE}><path d="M12 5v14M5 12h14"/></svg>`);
 export const closeIcon = () => icon(`<svg viewBox="0 0 24 24" ${STROKE}><path d="M6 6l12 12M18 6 6 18"/></svg>`);
+export const gripIcon = () =>
+  icon(
+    `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>`,
+  );
 export const upIcon = () => icon(`<svg viewBox="0 0 24 24" ${STROKE}><path d="m6 15 6-6 6 6"/></svg>`);
 export const downIcon = () => icon(`<svg viewBox="0 0 24 24" ${STROKE}><path d="m6 9 6 6 6-6"/></svg>`);
 
